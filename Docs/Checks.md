@@ -210,3 +210,11 @@ One more cut came while the request was still being spoken. The rest of it was l
 With no new picture for 54 seconds, Skydive closed the call with `server_closed`. With the last picture repeated every 15 seconds, the call was still open after 68. A damaged copy of the notes was turned down with `invalid_session`, which the app answers by dialling without them.
 
 Offline tests cover the replies, updates in parts, the packed pages, the repeat of the last picture and the five-second network limit. The distribution export passed its content and signature checks. Not verified on a phone: a real move between Wi-Fi and mobile data, and a call that drops by itself during shared use.
+
+## Fork: Ask for Something
+
+Not built, and not run on an iPhone or with Siri. This Mac has Xcode 26.6, and the app needs 27.3 for `@AppIntent(.tool)` and `IntentExecutionTargets`. For the same reason `Tests/Flight/policy.sh` doesn’t compile here, with or without this change.
+
+Offline, with the tool attribute left out and a stand-in for `IntentExecutionTargets`: the control checks passed, with new ones for the request. The intent, the real `ControlHost` and the code that hands the request over also ran against doubles for the phone and the call. A request waited for approval and was said once. During a call it was passed on at once and ended nothing. It went out after a redial, the last of two requests won, and a cancelled or stale one was never said. Unfinished setup and Mobile Dive in front opened the app, and **Start a Call** still toggled. The other six parts of `make test` passed.
+
+To check on a device: that Siri AI fills in the request from one sentence and keeps its wording, that Siri still starts and ends a call with a tool in the app, what Siri says while the panel is open, and whether Skydive starts on typed text sent as the call comes up.

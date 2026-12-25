@@ -17,8 +17,21 @@ If setup isn’t finished, a notification says so. If Mobile Dive is already on 
 
 **Replace another VPN** in Settings → Connection is on by default. A VPN that can’t carry the local connection is replaced once you have approved sharing, as in the app, and you reconnect it afterward. Turned off, the call ends with MD-32 instead.
 
+## Ask through Siri
+
+**Ask for Something** takes the request with it, so you don’t repeat yourself once the call is up.
+
+- With Siri AI, say it in one sentence: “Hey Siri, ask Mobile Dive to find the restaurant Sam texted me and get directions.”
+- Otherwise say “Hey Siri, ask Mobile Dive.” Siri asks what it should do, and you say it.
+- In Shortcuts, add **Ask for Something** and give it text, or **Ask Each Time**. Name the shortcut what you like to say.
+
+The sharing panel appears as for any call. Skydive gets your words as you said them once you have approved sharing, and starts on them. During a call, the same sentence passes a new request on at once. Unlike **Start a Call**, it never ends a call.
+
+A request waits in memory for its call and nowhere else. It is dropped if you cancel the panel or the call fails, if no call starts within ten seconds of asking, and if the call is up for twenty seconds without a way to pass it on. Only that a request was passed on appears in the report, never its words.
+
 ## How it works
 
+- **Start a Call** and **Ask for Something** are App Shortcuts and, from iOS 27.3, tools for Siri AI. Both are tools because Siri AI stops using an app’s App Shortcuts once the app has one tool. `Errand` holds a request until `FlightLive` hands it to the call as typed text.
 - `DiveControls` is a WidgetKit extension with the button and the Live Activity. The intent needs an unlocked iPhone and always runs in the app, never in the extension.
 - Order: sharing panel, screen and microphone samples, local route, controls, service. Nothing touches the VPN or the service before the owner approves. The microphone comes only from the approved share.
 - Input starts after the same app has been in front for 280 ms without a gap, checked again right before the first command. Port searches, network changes and repairs still need the app.

@@ -48,6 +48,8 @@ import AVFAudio
     /// When its owner last asked for something or the answer to it ended, and
     /// when the local route was last told the call goes on.
     private var askedAt=0.0, renewedAt=0.0
+    /// What its owner told Siri to do, for the call that is starting or up.
+    private var errand=Errand()
     /// Since when this call has been up. Never, while it is dialled again.
     private var lineUp=0.0
     /// When Mobile Dive itself was last open. Skydive hears nothing new then.
@@ -257,6 +259,7 @@ import AVFAudio
         if test {readyForLogin=false}
         supportStep = prepare ? .checking : .idle
         path.mark(prepare ? "prepare" : (test ? "check":"start"))
+        if test {errand.drop()} else {errand.bind(at:now)}
         phase = .waking;status="Starting the local connection…";todo=[];fault=nil;lastAnswer=nil
         retiredReads.removeAll();recoveryCount=0
         pending=false;taps=0;events=0;switches=0;frames=0;rejected=0;latencies=[];activeSeconds=0
@@ -768,6 +771,7 @@ import AVFAudio
         session.changeView(revision,after:boundary)
         session.arm()
         link?.mark("live")
+        hand()
         audit("live")
         supervise(id)
     }
@@ -886,6 +890,7 @@ import AVFAudio
             return
         }
         activeSeconds=Int(now-started)
+        hand()
         if forgotten() {finish(nil,code:"quiet");return}
         if let capture,now-capture.lastAudioAt>MicWatch.limit+2 {finish(.noMedia,code:"audio-stopped");return}
         // Dialled again while Mobile Dive was open, so it couldn't listen yet.
@@ -1027,6 +1032,8 @@ import AVFAudio
                 }
             }
             status=""
+            // A check that ends leaves a request for the call after it.
+            if !test {errand.drop()}
             // The owner already agreed to the download. Let Try again resume it.
             supportStep = supportStep == .offer || (preparing && problem?.fix == .prepare) ? .offer : .idle
             link=nil;checking=false;preparing=false
@@ -1085,12 +1092,43 @@ import AVFAudio
         try await press(next)
         return true
     }
+    /// What its owner told Siri to do. A call that is up gets it now. Otherwise
+    /// a call starts and gets it first thing, once its owner has approved
+    /// sharing. It never ends a call. False if the app has to open for it.
+    static func ask(_ words:String) async throws -> Bool {
+        if let closing=live.closing {await closing.value}
+        if live.hear(words) {return true}
+        live.keep(words)
+        guard live.phase == .idle,!live.signingIn,!setup.busy,!setup.pairing,missing == nil,
+              UIApplication.shared.applicationState == .background else {return false}
+        try await press(.start)
+        return true
+    }
     /// What the owner still has to do in the app before a call can start elsewhere.
     private static var missing:FlightFault? {setup.repairSuggested ? .pairSaved:live.missing}
 }
 
 extension FlightLive {
     fileprivate func tell(_ words:String){notices.finish(words)}
+    /// A request through Siri while a call is up or on its way. False with no
+    /// call to take it.
+    fileprivate func hear(_ words:String)->Bool {
+        guard !checking,[.waking,.sharing,.connecting,.live].contains(phase) else {return false}
+        errand.take(words,at:now,inCall:true)
+        hand()
+        return true
+    }
+    /// A request through Siri with no call. The one that starts next takes it.
+    fileprivate func keep(_ words:String){errand.take(words,at:now,inCall:false)}
+    /// Skydive reads the request like something typed, as soon as it listens.
+    /// Only that it was passed on goes in the report, never what it said.
+    private func hand(){
+        guard phase == .live,let words=errand.due(at:now,live:started),session?.say(words)==true else {return}
+        errand.drop()
+        askedAt=now
+        voice.stop()
+        link?.mark("asked-ahead")
+    }
     fileprivate var missing:FlightFault? {
         account.restoreIfNeeded();signedIn=connected
         guard PairStore.present,!needsPairing else {return .pairSaved}

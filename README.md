@@ -20,6 +20,8 @@
 
 To start without leaving your app, open Control Center, tap **+ → Add a Control** and choose **Mobile Dive**. For the Action button, choose it under **Settings → Action Button → Controls**. Press again to end the call ([how it works](Docs/ControlCenter.md)).
 
+Or tell Siri what you want: “Hey Siri, ask Mobile Dive to find the restaurant Sam texted me and get directions.” A call starts from the app you’re in, and the request goes to Skydive once you have approved sharing ([asking through Siri](Docs/ControlCenter.md#ask-through-siri)).
+
 <img src="Docs/Images/calls.webp" alt="A call in five pages: ready, share your screen, listening, a question, a permission">
 
 **OpenAI receives the shared display, including notifications, and your voice.** Calls use your Skydive allowance. Stay present, supervise actions and stop before opening anything sensitive. [Privacy](https://mobile-dive.web.app/privacy) · [Security](SECURITY.md)

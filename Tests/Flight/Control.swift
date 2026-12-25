@@ -6,6 +6,8 @@ import Foundation
     static func press(_ target:CallDestination) async throws { presses.append(target) }
     static var ready=false
     static func toggle() async throws -> Bool { ready }
+    static var asked=[String]()
+    static func ask(_ words:String) async throws -> Bool { asked.append(words); return ready }
 }
 
 /// Dispatch the same actions as WidgetKit without opening a call or
@@ -39,6 +41,7 @@ import Foundation
         ControlHost.ready=true
         _ = try await StartSkydive().perform()
         precondition(requests.take() == nil)
+        try await checkAsking()
         var gate=ControlFrontGate()
         let own=ProcessInfo.processInfo.processIdentifier
         let one:Int32=own == 17 ? 21:17, two:Int32=own == 18 ? 22:18
@@ -60,6 +63,62 @@ import Foundation
         precondition(gate.sample(own,at:4.31) == nil)
         precondition(gate.sample(one,at:4.32) == nil)
         print("PASS background button, explicit stop, original shortcut and stable foreground")
+    }
+
+    /// A request through Siri reaches the call as its owner said it, opens the
+    /// app only when it has to and never toggles. Nothing empty or cut short
+    /// is passed on.
+    @MainActor static func checkAsking() async throws {
+        let requests = CallRequest.shared
+        precondition(AskSkydive.authenticationPolicy == .requiresAuthentication)
+        precondition(AskSkydive.allowedExecutionTargets == .main)
+        precondition(DiveShortcuts.appShortcuts.count == 2)
+        let ask = AskSkydive()
+        ask.request = "  Open Maps and find coffee \n"
+        _ = try await ask.perform()
+        precondition(ControlHost.asked == ["Open Maps and find coffee"] && requests.take() == nil)
+        ControlHost.ready=false
+        _ = try await ask.perform()
+        precondition(ControlHost.asked.count == 2 && requests.take() == .start && requests.take() == nil)
+        ControlHost.ready=true
+        for unusable in [" \n ", String(repeating:"é", count:Errand.most/2+1)] {
+            ask.request = unusable
+            var refused = false
+            do { _ = try await ask.perform() } catch { refused = true }
+            precondition(refused && ControlHost.asked.count == 2 && requests.take() == nil)
+        }
+        precondition(Errand.clean(String(repeating:"é", count:Errand.most/2)) != nil)
+
+        // With no call, only one that starts within ten seconds takes it.
+        var errand = Errand()
+        precondition(errand.due(at:0, live:0) == nil)
+        errand.take("one", at:100, inCall:false)
+        precondition(errand.due(at:101, live:101) == nil) // No call has started for it.
+        errand.bind(at:109.9)
+        precondition(errand.due(at:130, live:112) == "one" && errand.due(at:131.9, live:112) == "one")
+        // The same call, dialled again, still has it. Then it is too late.
+        errand.bind(at:500)
+        precondition(errand.due(at:131.9, live:112) == "one")
+        precondition(errand.due(at:132, live:112) == nil && errand.due(at:113, live:112) == nil)
+        errand.take("old", at:100, inCall:false)
+        errand.bind(at:110)
+        precondition(errand.due(at:111, live:111) == nil)
+        errand.take("old", at:100, inCall:false)
+        errand.bind(at:105)
+        errand.drop() // The call ended before it was up.
+        errand.bind(at:106)
+        precondition(errand.due(at:107, live:107) == nil)
+        // During a call the last request counts, from when it was made.
+        errand.take("first", at:200, inCall:true)
+        errand.take("second", at:210, inCall:true)
+        precondition(errand.due(at:229, live:150) == "second" && errand.due(at:230, live:150) == nil)
+        // A request made for the next call replaces one still waiting.
+        errand.take("for this call", at:300, inCall:true)
+        errand.take("for the next", at:301, inCall:false)
+        precondition(errand.due(at:302, live:290) == nil)
+        errand.bind(at:303)
+        precondition(errand.due(at:304, live:304) == "for the next")
+        print("PASS spoken request passed on unchanged, app opened only when needed, stale and unusable requests dropped")
     }
 
     @MainActor static func checkControlSync() async {

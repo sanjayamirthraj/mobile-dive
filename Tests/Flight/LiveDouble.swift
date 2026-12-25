@@ -78,6 +78,7 @@ enum RouterProbe {
     static let setup = FlightModel(), live = FlightLive()
     static func press(_ target: CallDestination) async throws {}
     static func toggle() async throws -> Bool { false }
+    static func ask(_ words: String) async throws -> Bool { false }
 }
 
 @MainActor final class FlightLive: ObservableObject {

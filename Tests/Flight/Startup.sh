@@ -171,7 +171,7 @@ struct FlightScene {let valid:Bool;var pid:Int32?;var reason:String?}
     enum Follow {case retry, prepare, start}
     var todo=[String](),todoNow=0,follow:Follow?,tries=0,prepared=false,resume=false,stranger:Int32?,stuck=false,rejoins=0,spoken=0,lastApp:String?,outside:Int32=0,ask:Int?
     var needsPairing=false, installedHere=false,preparing=false,readyForLogin=false,supportStep:SupportStep = .idle
-    var retiredReads=[String:Int](),recoveryCount=0
+    var retiredReads=[String:Int](),recoveryCount=0,errand=Errand()
     var ticket=UUID(), tunnel:RecoveryTunnel?, driver:FlightDriver?
     var ticks=0, taps=0, events=0, switches=0, frames=0, rejected=0, latencies=[Int](), activeSeconds=0
     var launched=0.0, started=0.0, arriving=0.0,tapped=0.0,lastContext=0.0, lastAudit=0.0, revision=0, pid=0
@@ -188,7 +188,7 @@ struct FlightScene {let valid:Bool;var pid:Int32?;var reason:String?}
 SWIFT
 sed -n '/^    func start(){/,/^    private func present(_ id:UUID/p' iOS/App/FlightLive.swift | sed '$d' >> "$swiftfile"
 echo '}' >> "$swiftfile"
-cat iOS/App/StartGate.swift >> "$swiftfile"
+cat iOS/App/{StartGate,Errand}.swift >> "$swiftfile"
 cat >> "$swiftfile" <<'SWIFT'
 
 @main struct Run {

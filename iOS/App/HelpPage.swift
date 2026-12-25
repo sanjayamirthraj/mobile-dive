@@ -87,14 +87,14 @@ enum StartWay: String, CaseIterable, Identifiable {
         switch self {
         case .action: ["Open **Settings › Action Button**.", "Swipe to **Controls**.", "Choose **Mobile Dive**."]
         case .control: ["Open Control Center and tap **+**.", "Tap **Add a Control**.", "Choose **Mobile Dive**."]
-        case .siri: ["Say **“Hey Siri, start Mobile Dive.”**", "Choose **Share Entire Screen**.", "Start talking."]
+        case .siri: ["Say **“Hey Siri, ask Mobile Dive”** and what you want done.", "Choose **Share Entire Screen**.", "Keep talking to add to it."]
         }
     }
     var note: String {
         switch self {
         case .action: "Then press it in any app to start a call, and again to end it."
         case .control: "Then tap it in any app to start a call, and again to end it."
-        case .siri: "Nothing to set up. It works in any app."
+        case .siri: "Nothing to set up. It works in any app. “Hey Siri, start Mobile Dive” starts a call with nothing asked yet."
         }
     }
 }
