@@ -25,7 +25,7 @@ targets:
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.pallavag.skydive.live
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.sanjayamirthraj.mobiledive
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIVE_FLIGHT"
         SWIFT_OBJC_BRIDGING_HEADER: App/Bridge.h
         LIBRARY_SEARCH_PATHS: "$(inherited) $(SRCROOT)"
@@ -98,7 +98,7 @@ targets:
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.pallavag.skydive.live.route
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.sanjayamirthraj.mobiledive.route
         CODE_SIGN_ENTITLEMENTS: Flight.entitlements
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIVE_FLIGHT"
         APPLICATION_EXTENSION_API_ONLY: YES
@@ -122,7 +122,7 @@ targets:
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.pallavag.skydive.live.Controls
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.sanjayamirthraj.mobiledive.Controls
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) DIVE_CONTROL_EXTENSION"
         APPLICATION_EXTENSION_API_ONLY: YES
         SKIP_INSTALL: YES
