@@ -1,0 +1,46 @@
+# The fork's only hosted check. It compiles with the Xcode the app needs and
+# signs nothing. It never touches an account, a device or a release channel.
+name: Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, ask-through-siri]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Xcode 27.3
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.3.app
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios
+      - name: Rust 1.95.0 and XcodeGen
+        run: |
+          rustup toolchain install 1.95.0 --profile minimal
+          rustup default 1.95.0
+          rustup target add aarch64-apple-ios
+          command -v xcodegen || brew install xcodegen
+      - name: Offline tests
+        run: make test
+      - name: Prepare
+        run: FLIGHT_FETCH_LOCKED=1 bash Tools/prepare.sh
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild -project build/TestFlight/src/MobileDive.xcodeproj -scheme MobileDive \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build/Derived CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error|warning: unre|BUILD|^\*\*" || true
+          grep -q "BUILD SUCCEEDED" build.log
+      - name: Keep the log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            build.log
+            build/TestFlight/flight-core.log
+          if-no-files-found: ignore
