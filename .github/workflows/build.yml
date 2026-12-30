@@ -18,6 +18,9 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_27.3.app
           xcodebuild -version
           xcodebuild -showsdks | grep -i ios
+      # The hosted Mac's Xcode comes without it, and the app has Metal shaders.
+      - name: Metal toolchain
+        run: xcodebuild -downloadComponent MetalToolchain
       - name: Rust 1.95.0 and XcodeGen
         run: |
           rustup toolchain install 1.95.0 --profile minimal
@@ -37,7 +40,7 @@ jobs:
           set -o pipefail
           xcodebuild -project build/TestFlight/src/MobileDive.xcodeproj -scheme MobileDive \
             -configuration Release -destination 'generic/platform=iOS' \
-            -derivedDataPath build/Derived CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error|warning: unre|BUILD|^\*\*" || true
+            -derivedDataPath build/Derived CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "(^| )error: |^\*\* BUILD" || true
           grep -q "BUILD SUCCEEDED" build.log
       - name: Keep the log
         if: always()
