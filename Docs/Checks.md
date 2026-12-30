@@ -213,8 +213,8 @@ Offline tests cover the replies, updates in parts, the packed pages, the repeat 
 
 ## Fork: Ask for Something
 
-Not built, and not run on an iPhone or with Siri. This Mac has Xcode 26.6, and the app needs 27.3 for `@AppIntent(.tool)` and `IntentExecutionTargets`. For the same reason `Tests/Flight/policy.sh` doesn’t compile here, with or without this change.
+Not built, and not run on an iPhone or with Siri. This Mac has Xcode 26.6, and the app needs 27.3 for `ToolIntent` and `IntentExecutionTargets`. For the same reason `Tests/Flight/policy.sh` doesn’t compile here, with or without this change.
 
-Offline, with the tool attribute left out and a stand-in for `IntentExecutionTargets`: the control checks passed, with new ones for the request. The intent, the real `ControlHost` and the code that hands the request over also ran against doubles for the phone and the call. A request waited for approval and was said once. During a call it was passed on at once and ended nothing. It went out after a redial, the last of two requests won, and a cancelled or stale one was never said. Unfinished setup and Mobile Dive in front opened the app, and **Start a Call** still toggled. The other six parts of `make test` passed.
+Offline, with stand-ins for `ToolIntent` and `IntentExecutionTargets`: the control checks passed, with new ones for the request. The intent, the real `ControlHost` and the code that hands the request over also ran against doubles for the phone and the call. A request waited for approval and was said once. During a call it was passed on at once and ended nothing. It went out after a redial, the last of two requests won, and a cancelled or stale one was never said. Unfinished setup and Mobile Dive in front opened the app, and **Start a Call** still toggled. The other six parts of `make test` passed.
 
 To check on a device: that Siri AI fills in the request from one sentence and keeps its wording, that Siri still starts and ends a call with a tool in the app, what Siri says while the panel is open, and whether Skydive starts on typed text sent as the call comes up.

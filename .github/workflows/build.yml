@@ -26,9 +26,13 @@ jobs:
           command -v xcodegen || brew install xcodegen
       - name: Offline tests
         run: make test
+      # A Mac can take hours to come free, so a failed test doesn't hide the build.
       - name: Prepare
+        id: prepare
+        if: ${{ !cancelled() }}
         run: FLIGHT_FETCH_LOCKED=1 bash Tools/prepare.sh
       - name: Build without signing
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
         run: |
           set -o pipefail
           xcodebuild -project build/TestFlight/src/MobileDive.xcodeproj -scheme MobileDive \

@@ -3,9 +3,6 @@ import Observation
 
 /// One press of the Action button, or a word to Siri. A second one ends the call.
 /// It starts whichever AI its owner picked. Saved shortcuts keep the type's name.
-/// A tool as well, because Siri AI stops using an app's App Shortcuts once the
-/// app has any tool.
-@AppIntent(.tool)
 struct StartSkydive: AppIntent {
     static let title: LocalizedStringResource = "Start a Call"
     static let description = IntentDescription("Starts a call from the app you’re in. During a call, it ends the call.")
@@ -25,7 +22,6 @@ struct StartSkydive: AppIntent {
 /// The whole request in one sentence to Siri: “Ask Mobile Dive to find the
 /// restaurant Sam texted me.” As a tool, Siri AI fills in the request from that
 /// sentence. As a shortcut, Siri asks for it. It never ends a call.
-@AppIntent(.tool)
 struct AskSkydive: AppIntent {
     static let title: LocalizedStringResource = "Ask for Something"
     static let description = IntentDescription("Starts a call from the app you’re in and passes on what you asked for, once you have approved sharing. During a call, it passes it on right away.")
@@ -49,6 +45,15 @@ struct AskSkydive: AppIntent {
         return .result()
     }
 }
+
+// From iOS 27.3, Siri AI calls both as tools. Both, because it stops using an
+// app's App Shortcuts once the app has any tool. The conformance is all that
+// `@AppIntent(.tool)` adds, and that macro can't be used while the app still
+// runs on iOS 27.0.
+@available(iOS 27.3, macOS 27.3, *)
+extension StartSkydive: ToolIntent {}
+@available(iOS 27.3, macOS 27.3, *)
+extension AskSkydive: ToolIntent {}
 
 #if os(iOS)
 // The same start as the button in Control Center.
