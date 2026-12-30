@@ -213,8 +213,12 @@ Offline tests cover the replies, updates in parts, the packed pages, the repeat 
 
 ## Fork: Ask for Something
 
-Not built, and not run on an iPhone or with Siri. This Mac has Xcode 26.6, and the app needs 27.3 for `ToolIntent` and `IntentExecutionTargets`. For the same reason `Tests/Flight/policy.sh` doesn’t compile here, with or without this change.
+Not run on an iPhone or with Siri, and not signed.
 
-Offline, with stand-ins for `ToolIntent` and `IntentExecutionTargets`: the control checks passed, with new ones for the request. The intent, the real `ControlHost` and the code that hands the request over also ran against doubles for the phone and the call. A request waited for approval and was said once. During a call it was passed on at once and ended nothing. It went out after a redial, the last of two requests won, and a cancelled or stale one was never said. Unfinished setup and Mobile Dive in front opened the app, and **Start a Call** still toggled. The other six parts of `make test` passed.
+On a hosted Mac with Xcode 27.3 (27C47), from `.github/workflows/build.yml`: every part of `make test` passed, and the app built for iPhone in Release without signing. The build registered both App Shortcuts with their phrases. That Mac’s Xcode has no Metal toolchain, so the workflow fetches it first.
+
+Xcode 27.3 refuses `@AppIntent(.tool)` in an app that still runs on iOS 27.0, so both actions state the `ToolIntent` conformance directly, for iOS 27.3 and later. That is all the macro adds.
+
+The Mac this was written on has Xcode 26.6, where `Tests/Flight/policy.sh` doesn’t compile, with or without this change. There, with stand-ins for `ToolIntent` and `IntentExecutionTargets`, the intent, the real `ControlHost` and the code that hands the request over also ran against doubles for the phone and the call. A request waited for approval and was said once. During a call it was passed on at once and ended nothing. It went out after a redial, the last of two requests won, and a cancelled or stale one was never said. Unfinished setup and Mobile Dive in front opened the app, and **Start a Call** still toggled.
 
 To check on a device: that Siri AI fills in the request from one sentence and keeps its wording, that Siri still starts and ends a call with a tool in the app, what Siri says while the panel is open, and whether Skydive starts on typed text sent as the call comes up.

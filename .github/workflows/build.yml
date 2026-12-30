@@ -50,4 +50,5 @@ jobs:
           path: |
             build.log
             build/TestFlight/flight-core.log
+            build/Derived/Build/Products/Release-iphoneos/MobileDive.app/Metadata.appintents
           if-no-files-found: ignore
