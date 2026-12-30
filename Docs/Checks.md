@@ -215,7 +215,7 @@ Offline tests cover the replies, updates in parts, the packed pages, the repeat 
 
 Not run on an iPhone or with Siri, and not signed.
 
-On a hosted Mac with Xcode 27.3 (27C47), from `.github/workflows/build.yml`: every part of `make test` passed, and the app built for iPhone in Release without signing. The build registered both App Shortcuts with their phrases. That Mac’s Xcode has no Metal toolchain, so the workflow fetches it first.
+On a hosted Mac with Xcode 27.3 (27C47), from `.github/workflows/build.yml`: every part of `make test` passed, and the app built for iPhone in Release without signing. The built app’s `Metadata.appintents` lists both App Shortcuts with their phrases and marks **Start a Call** and **Ask for Something** as tools, with the request’s description for Siri. That Mac’s Xcode has no Metal toolchain, so the workflow fetches it first.
 
 Xcode 27.3 refuses `@AppIntent(.tool)` in an app that still runs on iOS 27.0, so both actions state the `ToolIntent` conformance directly, for iOS 27.3 and later. That is all the macro adds.
 
